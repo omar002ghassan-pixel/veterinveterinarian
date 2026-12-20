@@ -345,15 +345,6 @@
                     <input type="text" id="diseaseSearchInput" oninput="renderDiseases()" placeholder="ابحث عن أمراض الدواجن (نيوكاسل، غامبورو، كوكسيديا، كورايزا، ماريك، مايكوبلازما، الكساح)..." 
                            class="w-full pr-12 pl-10 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 text-sm sm:text-base text-slate-800 placeholder-slate-400 transition">
                 </div>
-
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-slate-500 tracking-wide">تصفية الأمراض:</span>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold">
-                        <i class="fa-solid fa-feather-pointed text-rose-600"></i>
-                        أمراض الدواجن فقط
-                    </span>
-                    <div id="diseaseSpeciesPills" class="hidden"></div>
-                </div>
             </section>
 
             <section class="space-y-4">
@@ -1826,7 +1817,9 @@
         }
 
         function loadDrugs() {
-            drugsList = defaultDrugs.filter(d => Array.isArray(d.species) && d.species.includes('دواجن'));
+            drugsList = defaultDrugs
+                .filter(d => Array.isArray(d.species) && d.species.includes('دواجن'))
+                .map(d => ({ ...d, species: ['دواجن'] }));
         }
 
         function loadDiseases() {
@@ -1933,12 +1926,16 @@
         }
 
         function loadDiseases() {
-            const poultryOnly = defaultDiseases.filter(d => Array.isArray(d.species) && d.species.includes('دواجن'));
-            const saved = localStorage.getItem('vet_pharm_poultry_diseases_v1');
+            const poultryOnly = defaultDiseases
+                .filter(d => Array.isArray(d.species) && d.species.includes('دواجن'))
+                .map(d => ({ ...d, species: ['دواجن'] }));
+            const saved = localStorage.getItem('vet_pharm_poultry_diseases_v2');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
-                    diseasesList = parsed.filter(d => Array.isArray(d.species) && d.species.includes('دواجن'));
+                    diseasesList = parsed
+                        .filter(d => Array.isArray(d.species) && d.species.includes('دواجن'))
+                        .map(d => ({ ...d, species: ['دواجن'] }));
                 } catch(e) {
                     diseasesList = [...poultryOnly];
                 }
@@ -1949,7 +1946,7 @@
         }
 
         function saveDiseasesToLocalStorage() {
-            localStorage.setItem('vet_pharm_poultry_diseases_v1', JSON.stringify(diseasesList));
+            localStorage.setItem('vet_pharm_poultry_diseases_v2', JSON.stringify(diseasesList));
         }
 
         function switchMainTab(tab) {
@@ -2079,6 +2076,7 @@
 
         function renderDiseaseSpeciesPills() {
             const container = document.getElementById('diseaseSpeciesPills');
+            if (!container) return;
             container.innerHTML = speciesList.map(sp => {
                 const isActive = selectedDiseaseSpecies === sp;
                 const activeClass = isActive 
