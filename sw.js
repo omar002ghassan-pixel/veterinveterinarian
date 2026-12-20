@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baytari-pwa-v2';
+const CACHE_NAME = 'baytari-pwa-v5';
 
 const APP_SHELL = [
   './',

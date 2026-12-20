@@ -8,9 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="application-name" content="بيطري">
-    <meta name="description" content="مرجع الأمراض والمطاعيم والفيتامينات والأدوية البيطرية للدواجن والأبقار والأغنام">
+    <meta name="description" content="دليل الدواجن الشامل: الأمراض والمطاعيم والفيتامينات والأدوية البيطرية وإرشادات تربية الدواجن والتحضين والتفقيس والأمن الحيوي">
     <meta name="author" content="محمد غسان عبداللطيف مصطفى">
-    <title>بيطري | دليل الأدوية والمطاعيم والفيتامينات البيطرية</title>
+    <title>بيطري للدواجن | دليل الأدوية والأمراض وتربية الدواجن</title>
 
     <!-- Firebase SDKs for Real Cloud Authentication (Google & Email/Password) & User Favorites Sync -->
     <script type="module">
@@ -65,10 +65,9 @@
         }
     </script>
 
-    <!-- =========================================================
-         مكان لصق شفرة Google AdSense الرئيسية (Auto Ads) بعد القبول:
-         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
-         ========================================================= -->
+    <!-- Google AdSense (Auto Ads & Site Verification) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9649190130816471"
+     crossorigin="anonymous"></script>
 
     <!-- App Icons & Web App Manifest (PWA) -->
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -170,12 +169,12 @@
             <div class="flex items-center justify-between h-16 sm:h-20">
                 <!-- App Icon & Title -->
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-sky-400 to-teal-400 flex items-center justify-center text-white shadow-md shadow-sky-500/20 font-extrabold text-xl">
-                        <i class="fa-solid fa-staff-snake text-xl sm:text-2xl"></i>
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white overflow-hidden flex items-center justify-center shadow-md shadow-sky-500/20 border border-white/25">
+                        <img src="./icons/icon-192.png" alt="أيقونة الدواجن" class="w-full h-full object-cover" />
                     </div>
                     <div>
                         <h1 class="text-base sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-                            <span>بيطيري</span>
+                            <span>الدواجن</span>
                         </h1>
                     </div>
                 </div>
@@ -261,26 +260,27 @@
         </div>
     </div>
 
-    <!-- Google AdSense Top Banner Slot -->
-    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <div id="adSlotTop" class="bg-white border border-dashed border-slate-300 rounded-2xl p-3 text-center text-xs text-slate-500">
-            <!-- الصق هنا كود وحدة إعلانية من Google AdSense (Header Banner) -->
-            <span class="font-semibold text-slate-600">مساحة إعلانية مهيأة لـ Google AdSense (أعلى الصفحة)</span>
-        </div>
+    <!-- Google AdSense Top Banner Slot (hidden automatically until ADSENSE_CONFIG.enabled = true) -->
+    <div id="adSlotTopWrapper" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div id="adSlotTop" class="bg-white border border-slate-200 rounded-2xl p-2 text-center overflow-hidden min-h-[60px] flex items-center justify-center"></div>
     </div>
 
     <!-- Main Content Container -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
 
         <!-- Desktop Navigation Tabs -->
-        <div class="hidden sm:flex bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm items-center max-w-xl mx-auto">
+        <div class="hidden sm:flex bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm items-center gap-1 max-w-3xl mx-auto">
             <button id="tabDrugsBtn" onclick="switchMainTab('drugs')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-sky-600 text-white shadow-md shadow-sky-500/20">
                 <i class="fa-solid fa-syringe"></i>
-                <span>الأدوية والمطاعيم والفيتامينات</span>
+                <span>أدوية ومطاعيم الدواجن</span>
             </button>
             <button id="tabDiseasesBtn" onclick="switchMainTab('diseases')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-50">
                 <i class="fa-solid fa-virus"></i>
-                <span>دليل الأمراض والعلاج</span>
+                <span>أمراض الدواجن والعلاج</span>
+            </button>
+            <button id="tabGuideBtn" onclick="switchMainTab('guide')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-50">
+                <i class="fa-solid fa-feather-pointed"></i>
+                <span>تربية الدواجن</span>
             </button>
         </div>
 
@@ -305,10 +305,14 @@
                     <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto sm:overflow-visible sm:flex-wrap pb-1 sm:pb-0 text-xs sm:text-sm"></div>
                 </div>
 
-                <!-- Target Species Filter Pills -->
-                <div class="pt-2 border-t border-slate-100">
-                    <label class="text-xs font-bold text-slate-500 tracking-wide mb-2 block">الحيوان المستهدف:</label>
-                    <div id="speciesPills" class="flex items-center gap-2 overflow-x-auto sm:overflow-visible sm:flex-wrap pb-1 sm:pb-0 text-xs sm:text-sm"></div>
+                <!-- Target Species (Poultry Only) -->
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-500 tracking-wide">النوع المستهدف:</span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold">
+                        <i class="fa-solid fa-feather-pointed text-teal-600"></i>
+                        دواجن فقط
+                    </span>
+                    <div id="speciesPills" class="hidden"></div>
                 </div>
             </section>
 
@@ -316,11 +320,8 @@
             <section class="space-y-6">
                 <div id="drugsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-stretch"></div>
 
-                <!-- Google AdSense Mid-Content Slot -->
-                <div id="adSlotMid" class="bg-white border border-dashed border-slate-300 rounded-2xl p-4 text-center text-xs text-slate-500">
-                    <!-- الصق هنا كود وحدة إعلانية من Google AdSense (In-Feed / Mid Page) -->
-                    <span class="font-semibold text-slate-600">مساحة إعلانية مهيأة لـ Google AdSense (منتصف المحتوى)</span>
-                </div>
+                <!-- Google AdSense Mid-Content Slot (hidden automatically until ADSENSE_CONFIG.enabled = true) -->
+                <div id="adSlotMid" class="hidden bg-white border border-slate-200 rounded-2xl p-2 text-center overflow-hidden min-h-[90px] items-center justify-center"></div>
 
                 <!-- Empty State Placeholder -->
                 <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
@@ -341,13 +342,17 @@
             <section class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
-                    <input type="text" id="diseaseSearchInput" oninput="renderDiseases()" placeholder="ابحث عن المرض (العضلة البيضاء، نخر القشرة الدماغية، الكساح، حمى الحليب، نيوكاسل، الحمى القلاعية)..." 
+                    <input type="text" id="diseaseSearchInput" oninput="renderDiseases()" placeholder="ابحث عن أمراض الدواجن (نيوكاسل، غامبورو، كوكسيديا، كورايزا، ماريك، مايكوبلازما، الكساح)..." 
                            class="w-full pr-12 pl-10 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 text-sm sm:text-base text-slate-800 placeholder-slate-400 transition">
                 </div>
 
-                <div>
-                    <label class="text-xs font-bold text-slate-500 tracking-wide mb-2 block">تصفية الأمراض حسب النوع:</label>
-                    <div id="diseaseSpeciesPills" class="flex items-center gap-2 overflow-x-auto sm:overflow-visible sm:flex-wrap pb-1 sm:pb-0 text-xs sm:text-sm"></div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-500 tracking-wide">تصفية الأمراض:</span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold">
+                        <i class="fa-solid fa-feather-pointed text-rose-600"></i>
+                        أمراض الدواجن فقط
+                    </span>
+                    <div id="diseaseSpeciesPills" class="hidden"></div>
                 </div>
             </section>
 
@@ -363,21 +368,397 @@
                 </div>
             </section>
         </div>
+
+        <!-- ==================== VIEW 3: POULTRY FARMING GUIDE ==================== -->
+        <div id="poultryGuideView" class="hidden space-y-6">
+            <!-- Hero Banner -->
+            <section class="bg-gradient-to-l from-amber-600 via-orange-600 to-teal-700 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold">
+                            <i class="fa-solid fa-feather-pointed"></i>
+                            دليل عملي للمربين
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">تربية الدواجن الحديثة</h2>
+                        <p class="text-sm sm:text-base text-white/90 max-w-2xl leading-relaxed">
+                            مرجع متكامل لإدارة الحرارة الأسبوعية، تجهيز الحاضنات والتحضين، التفقيس الصناعي والطبيعي، وبرامج التنظيم والأمن الحيوي لحماية القطيع من الأمراض.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 sm:gap-3 text-center flex-shrink-0">
+                        <div class="bg-white/15 backdrop-blur border border-white/20 rounded-2xl px-4 py-3">
+                            <div class="text-xl font-extrabold">32-35°C</div>
+                            <div class="text-[11px] text-white/85">حرارة الأسبوع الأول</div>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur border border-white/20 rounded-2xl px-4 py-3">
+                            <div class="text-xl font-extrabold">21 يوماً</div>
+                            <div class="text-[11px] text-white/85">فترة التفقيس</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. Temperature & Ventilation -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="fa-solid fa-temperature-three-quarters"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">1. درجة الحرارة والرطوبة والتهوية</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">يُخفض معدل الحرارة بمقدار 2–3°C أسبوعياً حتى تستقر عند 20–22°C.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-xs sm:text-sm text-right">
+                        <thead class="bg-orange-50 text-orange-950 font-bold">
+                            <tr>
+                                <th class="p-3 border-b border-orange-100">العمر</th>
+                                <th class="p-3 border-b border-orange-100">درجة الحرارة المطلوبة</th>
+                                <th class="p-3 border-b border-orange-100">الرطوبة النسبية</th>
+                                <th class="p-3 border-b border-orange-100">ملاحظة إدارة</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">الأسبوع الأول (1–7 أيام)</td>
+                                <td class="p-3 font-bold text-orange-700">32°C – 35°C</td>
+                                <td class="p-3">60% – 70%</td>
+                                <td class="p-3">تدفئة الأرضية قبل وصول الكتاكيت بـ 24 ساعة.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">الأسبوع الثاني (8–14 يوماً)</td>
+                                <td class="p-3 font-bold text-orange-700">29°C – 32°C</td>
+                                <td class="p-3">55% – 65%</td>
+                                <td class="p-3">تهوية خفيفة متجددة دون تيارات هوائية مباشرة.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">الأسبوع الثالث (15–21 يوماً)</td>
+                                <td class="p-3 font-bold text-orange-700">26°C – 29°C</td>
+                                <td class="p-3">50% – 60%</td>
+                                <td class="p-3">توسيع مساحة الحضن ومراقبة جفاف الفرشة.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">الأسبوع الرابع (22–28 يوماً)</td>
+                                <td class="p-3 font-bold text-orange-700">23°C – 26°C</td>
+                                <td class="p-3">50% – 60%</td>
+                                <td class="p-3">رفع التهوية لتجنب تراكم غاز الأمونيا.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-900">الأسبوع الخامس فأكثر</td>
+                                <td class="p-3 font-bold text-orange-700">20°C – 22°C</td>
+                                <td class="p-3">50% – 60%</td>
+                                <td class="p-3">تجنب الإجهاد الحراري فوق 28°C باستخدام التبريد.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                        <div class="font-bold text-sky-900 mb-1"><i class="fa-solid fa-snowflake ml-1"></i> علامات البرد</div>
+                        <p class="text-sky-800">تجمع الكتاكيت وتكدسها تحت مصدر الحرارة مع صوصة عالية وخمول.</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                        <div class="font-bold text-emerald-900 mb-1"><i class="fa-solid fa-circle-check ml-1"></i> الحرارة المثالية</div>
+                        <p class="text-emerald-800">انتشار متوازن للكتاكيت داخل الحاضنة مع حركة نشطة وأكل وشرب منتظم.</p>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+                        <div class="font-bold text-rose-900 mb-1"><i class="fa-solid fa-fire ml-1"></i> علامات الحر</div>
+                        <p class="text-rose-800">ابتعاد الكتاكيت عن الدفاية، لهث وفتح الفم، وتدلي الأجنحة.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Brooders & Brooding Setup -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">2. الحاضنات وإدارة فترة التحضين</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">أهم فترة لتحديد مناعة الكتكوت ومعدل النمو النهائي للقطيع.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-fire-burner text-amber-600"></i> تجهيز الحاضنة ومصادر التدفئة</h4>
+                        <ul class="list-disc list-inside space-y-1.5 text-slate-700 leading-relaxed">
+                            <li>تشغيل الدفايات (غاز/كهرباء/أشعة تحت الحمراء) قبل <strong>24 ساعة</strong> من وصول الكتاكيت.</li>
+                            <li>وضع حاجز دائري حول الحاضنة في أول أسبوعين لمنع التكدس في الزوايا.</li>
+                            <li>استخدام فرشة جافة من نشارة الخشب بسمك <strong>5–8 سم</strong> مع تغطيتها بورق مقوى أول يومين.</li>
+                            <li>تثبيت ميزان حرارة ورطوبة على ارتفاع مستوى رأس الكتكوت وليس قرب السقف.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-droplet text-sky-600"></i> الماء والعلف والإضاءة</h4>
+                        <ul class="list-disc list-inside space-y-1.5 text-slate-700 leading-relaxed">
+                            <li>تقديم ماء فاتر (20–24°C) مضافاً إليه فيتامينات/محلول سكري خفيف أول 6 ساعات.</li>
+                            <li>معيار التوزيع: <strong>مسقاة واحدة وصحن علف واحد لكل 50–75 كتكوتاً</strong> في البداية.</li>
+                            <li>إضاءة قوية <strong>23 ساعة</strong> يومياً أول 3 أيام لمساعدة الكتاكيت على إيجاد الماء والعلف.</li>
+                            <li>كثافة التحضين المبدئية: <strong>25–30 كتكوتاً/م²</strong> ثم تُوسّع تدريجياً مع النمو.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Hatching & Incubation -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="fa-solid fa-egg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">3. التفقيس (الفقاسات والحضانة الطبيعية)</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">الضبط الدقيق للحرارة والرطوبة والتقليب لضمان أعلى نسبة فقس.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-teal-950">المرحلة الأولى: أيام 1 – 18 (التقليب)</h4>
+                            <span class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white text-[11px] font-bold">18 يوماً</span>
+                        </div>
+                        <ul class="space-y-1.5 text-teal-900">
+                            <li><strong>الحرارة:</strong> 37.5°C – 37.7°C (99.5°F) ثابتة في الفقاسات الهوائية.</li>
+                            <li><strong>الرطوبة:</strong> 50% – 55% (قد تصل 60% في بعض السلالات).</li>
+                            <li><strong>التقليب:</strong> كل ساعتين (3–5 مرات يومياً كحد أدنى) لمنع التصاق الجنين.</li>
+                            <li><strong>الفحص الضوئي (Candling):</strong> في اليوم 7 و14 لإزالة البيض غير المخصب أو الفاسد.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-indigo-950">المرحلة الثانية: أيام 19 – 21 (الفقس)</h4>
+                            <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold">3 أيام</span>
+                        </div>
+                        <ul class="space-y-1.5 text-indigo-900">
+                            <li><strong>إيقاف التقليب:</strong> تماماً في اليوم 18 وتثبيت البيض في سلال الفقس.</li>
+                            <li><strong>الحرارة:</strong> تخفض قليلاً إلى 37.2°C – 37.4°C.</li>
+                            <li><strong>الرطوبة:</strong> تُرفع إلى 65% – 75% لتسهيل نقر القشرة ومنع الجفاف.</li>
+                            <li><strong>عدم فتح الفقاسة:</strong> أثناء الفقس إلا للضرورة، وترك الكتاكيت تجف 12–24 ساعة.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700">
+                    <strong class="text-slate-900">نصيحة اختيار بيض التفقيس:</strong>
+                    اختر بيضاً نظيفاً، متوسط الحجم، ذا قشرة سليمة خالية من الشروخ، ولا يُخزّن أكثر من 7 أيام قبل وضعه في الفقاسة (يفضل حفظه على 15–18°C ورطوبة 70% مع الطرف المدبب للأسفل).
+                </div>
+            </section>
+
+            <!-- 4. Biosecurity & Organization -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">4. التنظيم والأمن الحيوي (Biosecurity)</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">خط الدفاع الأول لمنع دخول الأمراض الفيروسية والبكتيرية للمزرعة.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="font-bold text-slate-900"><i class="fa-solid fa-person-walking-dashed-line-arrow-right text-emerald-600 ml-1"></i> التحكم بالدخول والزوار</div>
+                        <p class="text-slate-600 leading-relaxed">منع دخول الغرباء، تخصيص أحذية وملابس خاصة لكل عنبر، ووضع مغطس مطهّر للأحذية عند كل مدخل.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="font-bold text-slate-900"><i class="fa-solid fa-arrows-rotate text-emerald-600 ml-1"></i> نظام الكل بالداخل / الكل بالخارج</div>
+                        <p class="text-slate-600 leading-relaxed">تربية عمر واحد في العنبر (All-In / All-Out) وترك العنبر فارغاً ومطهراً 10–14 يوماً بين كل دفعة.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="font-bold text-slate-900"><i class="fa-solid fa-spray-can-sparkles text-emerald-600 ml-1"></i> التنظيف والتطهير</div>
+                        <p class="text-slate-600 leading-relaxed">إزالة الفرشة القديمة، غسل العنبر والمعدات بماء وصابون أولاً ثم التطهير بمطهّر بيطري معتمد.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="font-bold text-slate-900"><i class="fa-solid fa-bug-slash text-emerald-600 ml-1"></i> مكافحة القوارض والطيور البرية</div>
+                        <p class="text-slate-600 leading-relaxed">إغلاق فتحات التهوية بشبك سلكي، وتخزين العلف في حاويات محكمة لمنع نقل العدوى من القوارض والذباب.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="font-bold text-slate-900"><i class="fa-solid fa-faucet-drip text-emerald-600 ml-1"></i> نظافة ماء الشرب</div>
+                        <p class="text-slate-600 leading-relaxed">تنظيف الخطوط والخزانات بانتظام، وتعقيم المياه عند الحاجة، والتأكد من خلوها من التلوث البكتيري والطحالب.</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="font-bold text-slate-900"><i class="fa-solid fa-clipboard-list text-emerald-600 ml-1"></i> السجلات والنافق</div>
+                        <p class="text-slate-600 leading-relaxed">تسجيل درجات الحرارة، الاستهلاك اليومي للماء والعلف، المطاعيم، والتخلص الآمن والفوري من الطيور النافقة.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Nutrition & Feed Types by Age -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-lime-100 text-lime-700 flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="fa-solid fa-wheat-awn"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">5. التغذية حسب نوع العلف والاحتياج حسب العمر</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">نسب البروتين والطاقة وشكل العلف المناسبة لكل مرحلة عمرية لدجاج اللحم والبياض.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-bold text-slate-900 text-sm">أ) جدول أعلاف دجاج اللحم (Broiler):</h4>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-xs sm:text-sm text-right">
+                            <thead class="bg-lime-50 text-lime-950 font-bold">
+                                <tr>
+                                    <th class="p-3 border-b border-lime-100">نوع العلف</th>
+                                    <th class="p-3 border-b border-lime-100">العمر</th>
+                                    <th class="p-3 border-b border-lime-100">البروتين الخام</th>
+                                    <th class="p-3 border-b border-lime-100">الطاقة (كيلو كالوري/كغم)</th>
+                                    <th class="p-3 border-b border-lime-100">شكل العلف</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-slate-900">بادي (Starter)</td>
+                                    <td class="p-3">1 – 10 أيام</td>
+                                    <td class="p-3 font-bold text-lime-700">22% – 23%</td>
+                                    <td class="p-3">3000</td>
+                                    <td class="p-3">مجروش ناعم (Crumble)</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-slate-900">نامي (Grower)</td>
+                                    <td class="p-3">11 – 24 يوماً</td>
+                                    <td class="p-3 font-bold text-lime-700">20% – 21%</td>
+                                    <td class="p-3">3100</td>
+                                    <td class="p-3">محبب متوسط (Pellet)</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-slate-900">ناهي (Finisher)</td>
+                                    <td class="p-3">25 يوماً – التسويق</td>
+                                    <td class="p-3 font-bold text-lime-700">18% – 19%</td>
+                                    <td class="p-3">3200</td>
+                                    <td class="p-3">محبب خشن (Pellet)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-1">
+                    <h4 class="font-bold text-slate-900 text-sm">ب) جدول أعلاف الدجاج البياض (Layer):</h4>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-xs sm:text-sm text-right">
+                            <thead class="bg-sky-50 text-sky-950 font-bold">
+                                <tr>
+                                    <th class="p-3 border-b border-sky-100">المرحلة</th>
+                                    <th class="p-3 border-b border-sky-100">العمر</th>
+                                    <th class="p-3 border-b border-sky-100">البروتين الخام</th>
+                                    <th class="p-3 border-b border-sky-100">الكالسيوم</th>
+                                    <th class="p-3 border-b border-sky-100">ملاحظة</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-slate-900">بادي كتاكيت بياض</td>
+                                    <td class="p-3">1 – 6 أسابيع</td>
+                                    <td class="p-3 font-bold text-sky-700">19% – 20%</td>
+                                    <td class="p-3">1.0%</td>
+                                    <td class="p-3">لبناء الهيكل العظمي والمناعة المبكرة.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-slate-900">نامي / تربية (Developer)</td>
+                                    <td class="p-3">7 – 17 أسبوعاً</td>
+                                    <td class="p-3 font-bold text-sky-700">15% – 16%</td>
+                                    <td class="p-3">1.0% – 1.2%</td>
+                                    <td class="p-3">تجنب السمنة الزائدة قبل الإنتاج.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-slate-900">ما قبل الإنتاج</td>
+                                    <td class="p-3">18 أسبوعاً – أول بيضة</td>
+                                    <td class="p-3 font-bold text-sky-700">16.5% – 17.5%</td>
+                                    <td class="p-3">2.0% – 2.5%</td>
+                                    <td class="p-3">تهيئة الجسم وقناة البيض للإنتاج.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-slate-900">بياض إنتاجي</td>
+                                    <td class="p-3">أثناء الإنتاج (110–120 غ/يوم)</td>
+                                    <td class="p-3 font-bold text-sky-700">16% – 18%</td>
+                                    <td class="p-3">3.5% – 4.2%</td>
+                                    <td class="p-3">الكالسيوم ضروري لصلابة قشرة البيض.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Chicken Categories & Classification -->
+            <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">6. فئات وتصنيف الدجاج</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">التصنيف الرئيسي للدجاج حسب الغرض الإنتاجي وأبرز الفروق في التربية والتغذية.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-amber-950">دجاج اللحم (Broiler)</span>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold">إنتاج لحم</span>
+                        </div>
+                        <p class="text-amber-900 leading-relaxed">سريع النمو، يصل لوزن 2–2.5 كغم خلال 35–42 يوماً. يحتاج علفاً عالي البروتين والطاقة وحرارة وتهوية مضبوطة.</p>
+                    </div>
+                    <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sky-950">الدجاج البياض (Layer)</span>
+                            <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-bold">إنتاج بيض</span>
+                        </div>
+                        <p class="text-sky-900 leading-relaxed">يبدأ وضع البيض بعمر 18–20 أسبوعاً، وينتج 280–320 بيضة/سنة. يحتاج برنامج إضاءة ثابت وكالسيوم عالياً أثناء الإنتاج.</p>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-emerald-950">ثنائي الغرض (Dual-Purpose)</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">لحم + بيض</span>
+                        </div>
+                        <p class="text-emerald-900 leading-relaxed">يجمع بين إنتاج جيد للبيض ووزن مقبول للحم. مناسب للتربية المنزلية والمزارع الصغيرة لقوة تحمله.</p>
+                    </div>
+                    <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-orange-950">الدجاج البلدي (Native)</span>
+                            <span class="px-2 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-bold">مناعة عالية</span>
+                        </div>
+                        <p class="text-orange-900 leading-relaxed">متأقلم مع المناخ المحلي ومقاوم أكثر للأمراض. أبطأ نمواً لكنه يتكيف مع العلف المتنوع والتربية الحرة.</p>
+                    </div>
+                    <div class="bg-violet-50/70 border border-violet-200 rounded-2xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-violet-950">أمهات الدواجن (Breeders)</span>
+                            <span class="px-2 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-bold">بيض مخصب</span>
+                        </div>
+                        <p class="text-violet-900 leading-relaxed">مخصصة لإنتاج بيض التفقيس المخصب. تتطلب تغذية مقننة للحفاظ على الوزن المثالي وأعلى نسبة خصوبة وفقس.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
 
     <!-- Bottom Mobile App Navigation Bar (Native Android Look) -->
     <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-lg flex items-center justify-around h-16 px-2">
         <button id="mobTabDrugs" onclick="switchMainTab('drugs')" class="flex flex-col items-center justify-center flex-1 py-1 text-sky-600 font-bold">
             <i class="fa-solid fa-syringe text-lg"></i>
-            <span class="text-[11px] mt-0.5">الأدوية والفيتامينات</span>
-        </button>
-        <button onclick="openDosageModal()" class="flex flex-col items-center justify-center flex-1 py-1 text-teal-600 font-bold">
-            <i class="fa-solid fa-calculator text-lg"></i>
-            <span class="text-[11px] mt-0.5">حاسبة الجرعات</span>
+            <span class="text-[10px] mt-0.5">الأدوية</span>
         </button>
         <button id="mobTabDiseases" onclick="switchMainTab('diseases')" class="flex flex-col items-center justify-center flex-1 py-1 text-slate-500 font-medium">
             <i class="fa-solid fa-virus text-lg"></i>
-            <span class="text-[11px] mt-0.5">الأمراض والعلاج</span>
+            <span class="text-[10px] mt-0.5">الأمراض</span>
+        </button>
+        <button id="mobTabGuide" onclick="switchMainTab('guide')" class="flex flex-col items-center justify-center flex-1 py-1 text-slate-500 font-medium">
+            <i class="fa-solid fa-feather-pointed text-lg"></i>
+            <span class="text-[10px] mt-0.5">التربية</span>
+        </button>
+        <button onclick="openDosageModal()" class="flex flex-col items-center justify-center flex-1 py-1 text-teal-600 font-bold">
+            <i class="fa-solid fa-calculator text-lg"></i>
+            <span class="text-[10px] mt-0.5">الجرعات</span>
         </button>
     </nav>
 
@@ -1084,8 +1465,8 @@
         let diseasesList = [];
         let currentMainTab = 'drugs';
         let selectedCategory = 'الكل';
-        let selectedSpecies = 'الكل';
-        let selectedDiseaseSpecies = 'الكل';
+        let selectedSpecies = 'دواجن';
+        let selectedDiseaseSpecies = 'دواجن';
         let activeDrugForModal = null;
         let deferredInstallPrompt = null;
 
@@ -1099,10 +1480,7 @@
         ];
 
         const speciesList = [
-            'الكل',
-            'دواجن',
-            'أبقار',
-            'أغنام'
+            'دواجن'
         ];
 
         function isStandalonePwa() {
@@ -1448,7 +1826,7 @@
         }
 
         function loadDrugs() {
-            drugsList = [...defaultDrugs];
+            drugsList = defaultDrugs.filter(d => Array.isArray(d.species) && d.species.includes('دواجن'));
         }
 
         function loadDiseases() {
@@ -1555,48 +1933,112 @@
         }
 
         function loadDiseases() {
-            const saved = localStorage.getItem('vet_pharm_official_diseases_v2');
+            const poultryOnly = defaultDiseases.filter(d => Array.isArray(d.species) && d.species.includes('دواجن'));
+            const saved = localStorage.getItem('vet_pharm_poultry_diseases_v1');
             if (saved) {
                 try {
-                    diseasesList = JSON.parse(saved);
+                    const parsed = JSON.parse(saved);
+                    diseasesList = parsed.filter(d => Array.isArray(d.species) && d.species.includes('دواجن'));
                 } catch(e) {
-                    diseasesList = [...defaultDiseases];
+                    diseasesList = [...poultryOnly];
                 }
             } else {
-                diseasesList = [...defaultDiseases];
+                diseasesList = [...poultryOnly];
                 saveDiseasesToLocalStorage();
             }
         }
 
         function saveDiseasesToLocalStorage() {
-            localStorage.setItem('vet_pharm_official_diseases_v2', JSON.stringify(diseasesList));
+            localStorage.setItem('vet_pharm_poultry_diseases_v1', JSON.stringify(diseasesList));
         }
 
         function switchMainTab(tab) {
             currentMainTab = tab;
             const drugsView = document.getElementById('drugsView');
             const diseasesView = document.getElementById('diseasesView');
+            const guideView = document.getElementById('poultryGuideView');
             const tabDrugsBtn = document.getElementById('tabDrugsBtn');
             const tabDiseasesBtn = document.getElementById('tabDiseasesBtn');
+            const tabGuideBtn = document.getElementById('tabGuideBtn');
             const mobTabDrugs = document.getElementById('mobTabDrugs');
             const mobTabDiseases = document.getElementById('mobTabDiseases');
+            const mobTabGuide = document.getElementById('mobTabGuide');
+
+            const inactiveDesktop = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-50';
+            const inactiveMobile = 'flex flex-col items-center justify-center flex-1 py-1 text-slate-500 font-medium';
+
+            if (drugsView) drugsView.classList.add('hidden');
+            if (diseasesView) diseasesView.classList.add('hidden');
+            if (guideView) guideView.classList.add('hidden');
+
+            if (tabDrugsBtn) tabDrugsBtn.className = inactiveDesktop;
+            if (tabDiseasesBtn) tabDiseasesBtn.className = inactiveDesktop;
+            if (tabGuideBtn) tabGuideBtn.className = inactiveDesktop;
+            if (mobTabDrugs) mobTabDrugs.className = inactiveMobile;
+            if (mobTabDiseases) mobTabDiseases.className = inactiveMobile;
+            if (mobTabGuide) mobTabGuide.className = inactiveMobile;
 
             if (tab === 'drugs') {
-                drugsView.classList.remove('hidden');
-                diseasesView.classList.add('hidden');
-                tabDrugsBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-sky-600 text-white shadow-md shadow-sky-500/20';
-                tabDiseasesBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-50';
+                if (drugsView) drugsView.classList.remove('hidden');
+                if (tabDrugsBtn) tabDrugsBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-sky-600 text-white shadow-md shadow-sky-500/20';
                 if (mobTabDrugs) mobTabDrugs.className = 'flex flex-col items-center justify-center flex-1 py-1 text-sky-600 font-bold';
-                if (mobTabDiseases) mobTabDiseases.className = 'flex flex-col items-center justify-center flex-1 py-1 text-slate-500 font-medium';
-            } else {
-                drugsView.classList.add('hidden');
-                diseasesView.classList.remove('hidden');
-                tabDiseasesBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-rose-600 text-white shadow-md shadow-rose-500/20';
-                tabDrugsBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-50';
+            } else if (tab === 'diseases') {
+                if (diseasesView) diseasesView.classList.remove('hidden');
+                if (tabDiseasesBtn) tabDiseasesBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-rose-600 text-white shadow-md shadow-rose-500/20';
                 if (mobTabDiseases) mobTabDiseases.className = 'flex flex-col items-center justify-center flex-1 py-1 text-rose-600 font-bold';
-                if (mobTabDrugs) mobTabDrugs.className = 'flex flex-col items-center justify-center flex-1 py-1 text-slate-500 font-medium';
+            } else if (tab === 'guide') {
+                if (guideView) guideView.classList.remove('hidden');
+                if (tabGuideBtn) tabGuideBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-amber-600 text-white shadow-md shadow-amber-500/20';
+                if (mobTabGuide) mobTabGuide.className = 'flex flex-col items-center justify-center flex-1 py-1 text-amber-600 font-bold';
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Google AdSense Configuration
+        // Auto Ads مفعّل عبر السكربت في <head>؛ أضف أرقام الوحدات (slotTop / slotMid) وغيّر enabled إلى true إن أردت وحدات يدوية
+        window.ADSENSE_CONFIG = {
+            enabled: false,
+            client: 'ca-pub-9649190130816471',
+            slotTop: '',
+            slotMid: ''
+        };
+
+        function initAdSense() {
+            const cfg = window.ADSENSE_CONFIG;
+            if (!cfg || !cfg.enabled || !cfg.client || cfg.client.includes('XXXX')) return;
+
+            const s = document.createElement('script');
+            s.async = true;
+            s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cfg.client)}`;
+            s.crossOrigin = 'anonymous';
+            document.head.appendChild(s);
+
+            const mountAd = (containerId, wrapperId, slotId) => {
+                if (!slotId) return;
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                if (wrapperId) {
+                    const wrapper = document.getElementById(wrapperId);
+                    if (wrapper) wrapper.classList.remove('hidden');
+                }
+                container.classList.remove('hidden');
+                container.classList.add('flex');
+                container.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${cfg.client}" data-ad-slot="${slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+                try {
+                    (window.adsbygoogle = window.adsbygoogle || []).push({});
+                } catch (e) {
+                    console.warn('AdSense push skipped:', e);
+                }
+            };
+
+            mountAd('adSlotTop', 'adSlotTopWrapper', cfg.slotTop);
+            mountAd('adSlotMid', null, cfg.slotMid);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAdSense);
+        } else {
+            initAdSense();
         }
 
         function renderCategoryPills() {
