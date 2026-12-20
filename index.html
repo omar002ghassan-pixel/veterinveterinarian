@@ -70,46 +70,12 @@
          <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
          ========================================================= -->
 
-    <!-- App Icon (SVG Data URI for APK / PWA Packaging) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M232 112h48v120h120v48H280v120h-48V280H112v-48h120V112z'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M232 112h48v120h120v48H280v120h-48V280H112v-48h120V112z'/%3E%3C/svg%3E">
-
-    <!-- Dynamic Web App Manifest Injection for APK Generation -->
-    <script>
-        (function() {
-            const manifest = {
-                "name": "بيطري",
-                "short_name": "بيطري",
-                "description": "مرجع الأمراض والمطاعيم والفيتامينات والأدوية البيطرية للدواجن والأبقار والأغنام",
-                "start_url": ".",
-                "display": "standalone",
-                "orientation": "portrait",
-                "background_color": "#000000",
-                "theme_color": "#0c4a6e",
-                "dir": "rtl",
-                "lang": "ar",
-                "icons": [
-                    {
-                        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M232 112h48v120h120v48H280v120h-48V280H112v-48h120V112z'/%3E%3C/svg%3E",
-                        "sizes": "192x192",
-                        "type": "image/svg+xml",
-                        "purpose": "any maskable"
-                    },
-                    {
-                        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M232 112h48v120h120v48H280v120h-48V280H112v-48h120V112z'/%3E%3C/svg%3E",
-                        "sizes": "512x512",
-                        "type": "image/svg+xml",
-                        "purpose": "any maskable"
-                    }
-                ]
-            };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-            const link = document.createElement('link');
-            link.rel = 'manifest';
-            link.href = URL.createObjectURL(blob);
-            document.head.appendChild(link);
-        })();
-    </script>
+    <!-- App Icons & Web App Manifest (PWA) -->
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="بيطري">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -1139,19 +1105,73 @@
             'أغنام'
         ];
 
+        function isStandalonePwa() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function updateInstallButtonState() {
+            const btn = document.getElementById('installPwaBtn');
+            if (!btn) return;
+            if (isStandalonePwa()) {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-default');
+                btn.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>التطبيق مثبّت ويعمل كتطبيق مستقل</span>';
+            }
+        }
+
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
+            updateInstallButtonState();
         });
 
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallButtonState();
+            if (typeof showToast === 'function') {
+                showToast('تم تثبيت تطبيق بيطري على جهازك بنجاح!');
+            }
+        });
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' })
+                    .then((registration) => {
+                        if (registration.waiting) {
+                            registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            if (!newWorker) return;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller && typeof showToast === 'function') {
+                                    showToast('يتوفر تحديث جديد للتطبيق — أعد فتح الصفحة لتطبيقه');
+                                }
+                            });
+                        });
+                    })
+                    .catch((err) => console.warn('Service Worker registration failed:', err));
+                updateInstallButtonState();
+            });
+        }
+
         function triggerPwaInstall() {
+            if (isStandalonePwa()) {
+                showToast('التطبيق مثبّت بالفعل على هذا الجهاز');
+                return;
+            }
             if (deferredInstallPrompt) {
                 deferredInstallPrompt.prompt();
                 deferredInstallPrompt.userChoice.then(() => {
                     deferredInstallPrompt = null;
                 });
             } else {
-                showToast('لتثبيت التطبيق: اضغط على قائمة المتصفح (⋮) ثم اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"');
+                const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+                if (isIos) {
+                    showToast('على آيفون/آيباد: اضغط زر المشاركة (Share) ثم اختر "إضافة إلى الشاشة الرئيسية"');
+                } else {
+                    showToast('لتثبيت التطبيق: اضغط على قائمة المتصفح (⋮) ثم اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"');
+                }
             }
         }
 
@@ -1433,9 +1453,6 @@
 
         function loadDiseases() {
             diseasesList = [...defaultDiseases];
-        }
-            }
-            openAuthModal();
         }
 
         function openAuthModal() {
