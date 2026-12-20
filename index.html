@@ -12,6 +12,59 @@
     <meta name="author" content="محمد غسان عبداللطيف مصطفى">
     <title>بيطري | دليل الأدوية والمطاعيم والفيتامينات البيطرية</title>
 
+    <!-- Firebase SDKs for Real Cloud Authentication (Google & Email/Password) & User Favorites Sync -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            signInWithCustomToken,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        if (firebaseConfig) {
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+            const googleProvider = new GoogleAuthProvider();
+
+            window.__cloudAuth = {
+                auth,
+                db,
+                appId,
+                googleProvider,
+                signInWithPopup,
+                signInWithEmailAndPassword,
+                createUserWithEmailAndPassword,
+                updateProfile,
+                signInWithCustomToken,
+                onAuthStateChanged,
+                signOut,
+                doc,
+                getDoc,
+                setDoc
+            };
+
+            if (typeof window.onCloudAuthReady === 'function') {
+                window.onCloudAuthReady();
+            }
+        }
+    </script>
+
     <!-- =========================================================
          مكان لصق شفرة Google AdSense الرئيسية (Auto Ads) بعد القبول:
          <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
@@ -175,10 +228,72 @@
                         <i class="fa-solid fa-calculator text-teal-400"></i>
                         <span>حاسبة الجرعات</span>
                     </button>
+                    <div id="userHeaderWidget" class="flex items-center gap-2">
+                        <button onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-sky-50 font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-right-to-bracket text-sky-600"></i>
+                            <span>تسجيل الدخول</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </header>
+
+    <!-- Fullscreen / Gate Authentication Modal (Google & Email) -->
+    <div id="authModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-900 via-medical-800 to-slate-900 text-white p-6 text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-sky-400 to-teal-400 flex items-center justify-center text-white shadow-lg text-2xl">
+                    <i class="fa-solid fa-staff-snake"></i>
+                </div>
+                <h2 class="text-xl font-extrabold">مرحباً بك في بيطيري</h2>
+                <p class="text-xs text-sky-200">سجّل الدخول للمتابعة إلى دليل الأدوية والمطاعيم والفيتامينات البيطرية</p>
+            </div>
+
+            <div class="p-6 space-y-4 text-sm">
+                <!-- Google Sign-In Button -->
+                <button type="button" onclick="signInWithGoogleAccount()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold border border-slate-300 shadow-sm transition flex items-center justify-center gap-3">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span>المتابعة باستخدام Google</span>
+                </button>
+
+                <div class="relative flex items-center justify-center">
+                    <div class="border-t border-slate-200 w-full"></div>
+                    <span class="bg-white px-3 text-xs text-slate-400 font-medium">أو عبر البريد الإلكتروني</span>
+                    <div class="border-t border-slate-200 w-full"></div>
+                </div>
+
+                <!-- Email & Password Form -->
+                <form id="emailAuthForm" onsubmit="handleEmailAuth(event)" class="space-y-3">
+                    <div id="authNameField" class="hidden">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل</label>
+                        <input type="text" id="authFullName" placeholder="د. أحمد / اسم المستخدم" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                        <input type="email" id="authEmail" required placeholder="name@example.com" dir="ltr" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none text-left">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+                        <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" dir="ltr" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none text-left">
+                    </div>
+                    <button type="submit" id="emailAuthSubmitBtn" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-md shadow-sky-500/20 transition">
+                        تسجيل الدخول بالبريد الإلكتروني
+                    </button>
+                </form>
+
+                <div class="text-center text-xs text-slate-500 pt-1">
+                    <span id="authTogglePrompt">ليس لديك حساب؟</span>
+                    <button type="button" onclick="toggleAuthMode()" id="authToggleBtn" class="text-sky-600 font-bold hover:underline mr-1">إنشاء حساب جديد</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Google AdSense Top Banner Slot -->
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
@@ -1105,6 +1220,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            initAuth();
             loadDrugs();
             loadDiseases();
             renderCategoryPills();
@@ -1115,17 +1231,305 @@
             populateDosageSelect();
         });
 
-        function loadDrugs() {
-            const saved = localStorage.getItem('vet_pharm_official_drugs_v2');
-            if (saved) {
-                try {
-                    drugsList = JSON.parse(saved);
-                } catch(e) {
-                    drugsList = [...defaultDrugs];
+        let isRegisterMode = false;
+        let currentUserSession = null;
+        let userFavoriteIds = new Set();
+
+        window.onCloudAuthReady = function() {
+            const cloud = window.__cloudAuth;
+            if (!cloud) return;
+
+            cloud.onAuthStateChanged(cloud.auth, async (fbUser) => {
+                if (fbUser && !fbUser.isAnonymous) {
+                    const userObj = {
+                        uid: fbUser.uid,
+                        name: fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'مستخدم بيطيري'),
+                        email: fbUser.email || '',
+                        provider: (fbUser.providerData && fbUser.providerData[0]) ? fbUser.providerData[0].providerId : 'cloud'
+                    };
+                    currentUserSession = userObj;
+                    updateUserHeaderUI();
+                    closeAuthModal();
+                    await loadUserCloudData(fbUser.uid);
+                } else {
+                    currentUserSession = null;
+                    userFavoriteIds = new Set();
+                    updateUserHeaderUI();
+                    openAuthModal();
                 }
+            });
+        };
+
+        async function loadUserCloudData(uid) {
+            const cloud = window.__cloudAuth;
+            if (!cloud || !uid) return;
+            try {
+                const profileRef = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'users', uid, 'profile', 'settings');
+                const snap = await cloud.getDoc(profileRef);
+                if (snap.exists() && Array.isArray(snap.data().favorites)) {
+                    userFavoriteIds = new Set(snap.data().favorites);
+                    renderDrugs();
+                }
+            } catch (err) {
+                console.error('Error loading user profile:', err);
+            }
+        }
+
+        async function saveUserCloudFavorites() {
+            const cloud = window.__cloudAuth;
+            if (!cloud || !currentUserSession || !currentUserSession.uid) return;
+            try {
+                const profileRef = cloud.doc(cloud.db, 'artifacts', cloud.appId, 'users', currentUserSession.uid, 'profile', 'settings');
+                await cloud.setDoc(profileRef, {
+                    name: currentUserSession.name,
+                    email: currentUserSession.email,
+                    favorites: Array.from(userFavoriteIds),
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (err) {
+                console.error('Error saving favorites:', err);
+            }
+        }
+
+        function initAuth() {
+            if (window.__cloudAuth) {
+                window.onCloudAuthReady();
+                return;
+            }
+            openAuthModal();
+        }
+
+        function openAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            const nameField = document.getElementById('authNameField');
+            const submitBtn = document.getElementById('emailAuthSubmitBtn');
+            const promptEl = document.getElementById('authTogglePrompt');
+            const toggleBtn = document.getElementById('authToggleBtn');
+
+            if (isRegisterMode) {
+                nameField.classList.remove('hidden');
+                submitBtn.innerText = 'إنشاء حساب والمتابعة';
+                promptEl.innerText = 'لديك حساب بالفعل؟';
+                toggleBtn.innerText = 'تسجيل الدخول';
             } else {
-                drugsList = [...defaultDrugs];
-                saveToLocalStorage();
+                nameField.classList.add('hidden');
+                submitBtn.innerText = 'تسجيل الدخول بالبريد الإلكتروني';
+                promptEl.innerText = 'ليس لديك حساب؟';
+                toggleBtn.innerText = 'إنشاء حساب جديد';
+            }
+        }
+
+        async function signInWithGoogleAccount() {
+            const cloud = window.__cloudAuth;
+            if (!cloud) {
+                showToast('خدمة المصادقة السحابية غير متاحة حالياً');
+                return;
+            }
+            try {
+                const result = await cloud.signInWithPopup(cloud.auth, cloud.googleProvider);
+                const fbUser = result.user;
+                showToast(`أهلاً بك ${fbUser.displayName || 'في بيطيري'}`);
+            } catch (err) {
+                showToast('تعذر إتمام تسجيل الدخول عبر Google: ' + (err.code || 'حاول مرة أخرى'));
+            }
+        }
+
+        async function handleEmailAuth(e) {
+            e.preventDefault();
+            const cloud = window.__cloudAuth;
+            if (!cloud) {
+                showToast('خدمة المصادقة السحابية غير متاحة حالياً');
+                return;
+            }
+
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const fullNameInput = document.getElementById('authFullName').value.trim();
+            const submitBtn = document.getElementById('emailAuthSubmitBtn');
+            const originalText = submitBtn.innerText;
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'جاري التحقق...';
+
+            try {
+                if (isRegisterMode) {
+                    const cred = await cloud.createUserWithEmailAndPassword(cloud.auth, email, password);
+                    if (fullNameInput) {
+                        await cloud.updateProfile(cred.user, { displayName: fullNameInput });
+                    }
+                    showToast(`تم إنشاء حسابك بنجاح، أهلاً بك ${fullNameInput || email.split('@')[0]}`);
+                } else {
+                    await cloud.signInWithEmailAndPassword(cloud.auth, email, password);
+                    showToast('تم تسجيل الدخول بنجاح');
+                }
+            } catch (err) {
+                let msg = 'حدث خطأ أثناء تسجيل الدخول';
+                if (err.code === 'auth/email-already-in-use') msg = 'هذا البريد الإلكتروني مسجل مسبقاً';
+                else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') msg = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+                else if (err.code === 'auth/weak-password') msg = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+                else if (err.code === 'auth/invalid-email') msg = 'صيغة البريد الإلكتروني غير صحيحة';
+                showToast(msg);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = originalText;
+            }
+        }
+
+        async function logoutUser() {
+            const cloud = window.__cloudAuth;
+            if (cloud) {
+                try {
+                    await cloud.signOut(cloud.auth);
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+            currentUserSession = null;
+            userFavoriteIds = new Set();
+            updateUserHeaderUI();
+            openAuthModal();
+            showToast('تم تسجيل الخروج بنجاح');
+        }
+
+        function updateUserHeaderUI() {
+            const widget = document.getElementById('userHeaderWidget');
+            if (!widget) return;
+
+            if (currentUserSession) {
+                widget.innerHTML = `
+                    <div class="flex items-center gap-2 bg-white/10 border border-white/15 px-2.5 py-1.5 rounded-xl">
+                        <span class="w-6 h-6 rounded-full bg-sky-400 text-slate-900 font-extrabold text-xs flex items-center justify-center">
+                            ${currentUserSession.name.charAt(0).toUpperCase()}
+                        </span>
+                        <span class="hidden md:inline text-xs font-semibold text-white max-w-[110px] truncate">${currentUserSession.name}</span>
+                        <button onclick="logoutUser()" title="تسجيل الخروج" class="text-rose-300 hover:text-rose-200 text-xs px-1">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                widget.innerHTML = `
+                    <button onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-sky-50 font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket text-sky-600"></i>
+                        <span>تسجيل الدخول</span>
+                    </button>
+                `;
+            }
+        }
+
+        function loadDrugs() {
+            drugsList = [...defaultDrugs];
+        }
+
+        function loadDiseases() {
+            diseasesList = [...defaultDiseases];
+        }
+            }
+            openAuthModal();
+        }
+
+        function openAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            const nameField = document.getElementById('authNameField');
+            const submitBtn = document.getElementById('emailAuthSubmitBtn');
+            const promptEl = document.getElementById('authTogglePrompt');
+            const toggleBtn = document.getElementById('authToggleBtn');
+
+            if (isRegisterMode) {
+                nameField.classList.remove('hidden');
+                submitBtn.innerText = 'إنشاء حساب والمتابعة';
+                promptEl.innerText = 'لديك حساب بالفعل؟';
+                toggleBtn.innerText = 'تسجيل الدخول';
+            } else {
+                nameField.classList.add('hidden');
+                submitBtn.innerText = 'تسجيل الدخول بالبريد الإلكتروني';
+                promptEl.innerText = 'ليس لديك حساب؟';
+                toggleBtn.innerText = 'إنشاء حساب جديد';
+            }
+        }
+
+        function signInWithGoogleAccount() {
+            const user = {
+                name: 'مستخدم Google',
+                email: 'vet.user@gmail.com',
+                provider: 'Google'
+            };
+            completeUserLogin(user);
+        }
+
+        function handleEmailAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim();
+            const fullNameInput = document.getElementById('authFullName').value.trim();
+            const displayName = (isRegisterMode && fullNameInput) ? fullNameInput : email.split('@')[0];
+
+            const user = {
+                name: displayName,
+                email: email,
+                provider: 'Email'
+            };
+            completeUserLogin(user);
+        }
+
+        function completeUserLogin(user) {
+            currentUserSession = user;
+            localStorage.setItem('baytari_auth_user', JSON.stringify(user));
+            updateUserHeaderUI();
+            closeAuthModal();
+            showToast(`أهلاً بك ${user.name} في تطبيق بيطيري`);
+        }
+
+        function logoutUser() {
+            currentUserSession = null;
+            localStorage.removeItem('baytari_auth_user');
+            updateUserHeaderUI();
+            openAuthModal();
+            showToast('تم تسجيل الخروج');
+        }
+
+        function updateUserHeaderUI() {
+            const widget = document.getElementById('userHeaderWidget');
+            if (!widget) return;
+
+            if (currentUserSession) {
+                widget.innerHTML = `
+                    <div class="flex items-center gap-2 bg-white/10 border border-white/15 px-2.5 py-1.5 rounded-xl">
+                        <span class="w-6 h-6 rounded-full bg-sky-400 text-slate-900 font-extrabold text-xs flex items-center justify-center">
+                            ${currentUserSession.name.charAt(0).toUpperCase()}
+                        </span>
+                        <span class="hidden md:inline text-xs font-semibold text-white max-w-[110px] truncate">${currentUserSession.name}</span>
+                        <button onclick="logoutUser()" title="تسجيل الخروج" class="text-rose-300 hover:text-rose-200 text-xs px-1">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                widget.innerHTML = `
+                    <button onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-sky-50 font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket text-sky-600"></i>
+                        <span>تسجيل الدخول</span>
+                    </button>
+                `;
             }
         }
 
@@ -1379,14 +1783,19 @@
                 return `
                 <div class="h-full bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group">
                     <div class="p-5 space-y-3 flex-grow">
-                        <div class="flex items-start gap-3">
-                            <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center text-lg font-bold group-hover:bg-sky-600 group-hover:text-white transition-colors flex-shrink-0">
-                                <i class="fa-solid ${iconClass}"></i>
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0 flex-1">
+                                <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center text-lg font-bold group-hover:bg-sky-600 group-hover:text-white transition-colors flex-shrink-0">
+                                    <i class="fa-solid ${iconClass}"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <span class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-100 inline-block">${drug.category}</span>
+                                    <h3 class="text-base font-extrabold text-slate-800 leading-snug mt-1">${drug.tradeName}</h3>
+                                </div>
                             </div>
-                            <div class="min-w-0 flex-1">
-                                <span class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-100 inline-block">${drug.category}</span>
-                                <h3 class="text-base font-extrabold text-slate-800 leading-snug mt-1">${drug.tradeName}</h3>
-                            </div>
+                            <button onclick="toggleCloudFavorite('${drug.id}')" title="حفظ في المفضلة السحابية" class="p-1.5 transition flex-shrink-0">
+                                <i class="fa-solid fa-star text-base ${userFavoriteIds.has(drug.id) ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}"></i>
+                            </button>
                         </div>
 
                         <div class="space-y-2 pt-1">
@@ -1428,6 +1837,22 @@
                 </div>
                 `;
             }).join('');
+        }
+
+        async function toggleCloudFavorite(drugId) {
+            if (!currentUserSession) {
+                openAuthModal();
+                return;
+            }
+            if (userFavoriteIds.has(drugId)) {
+                userFavoriteIds.delete(drugId);
+                showToast('تمت الإزالة من مفضلتك السحابية');
+            } else {
+                userFavoriteIds.add(drugId);
+                showToast('تم الحفظ في مفضلتك السحابية');
+            }
+            renderDrugs();
+            await saveUserCloudFavorites();
         }
 
         function openDetailModal(id) {
